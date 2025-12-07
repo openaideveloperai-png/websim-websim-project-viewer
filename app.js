@@ -590,3 +590,16 @@ loadBlockedUsers();
 loadLeakedProjects().then(() => {
     showHome();
 });
+
+// Expose functions to global scope for inline onclick handlers in index.html
+// (module scope functions are not automatically globals)
+window.showHome = showHome;
+window.showUnpublished = showUnpublished;
+window.searchUser = searchUser;
+window.leakProject = leakProject;
+window.unLeakProject = unLeakProject;
+window.downloadProject = downloadProject;
+window.changePage = changePage;
+window.toggleBlockList = toggleBlockList;
+window.addBlockedUser = addBlockedUser;
+window.removeBlockedUser = removeBlockedUser;
