@@ -221,16 +221,19 @@ async function showUnpublished() {
             const alphabet = 'abcdefghijklmnopqrstuvwxyz'.split('');
             const searchPromises = alphabet.map(async letter => {
                 try {
-                    const resp = await fetch(`/api/v1/feed/search/${letter}?first=50`);
+                    const resp = await fetch(`/api/v1/feed/search/${letter}?first=100`);
                     if (!resp.ok) return;
                     const d = await resp.json();
                     d.feed.data.forEach(item => {
                         if (item.project && !item.project.posted) {
+                            // Prefer explicit updated timestamps from project, then project_revision, then site.
+                            const ts = item.project.updated_at || item.project_revision?.updated_at || item.site?.updated_at || null;
+                            const updatedAt = ts ? new Date(ts) : new Date();
                             unpublishedProjects.push({
                                 project: item.project,
                                 project_revision: item.project_revision,
                                 site: item.site,
-                                updated_at: new Date(item.project.updated_at)
+                                updated_at: updatedAt
                             });
                         }
                     });
