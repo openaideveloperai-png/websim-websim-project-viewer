@@ -243,28 +243,7 @@ async function showUnpublished() {
             console.warn('Search feeds failed:', e.message);
         }
 
-        // include current user's unpublished projects too (best-effort)
-        try {
-            const user = await window.websim.getUser();
-            if (user) {
-                const userResponse = await fetch(`/api/v1/users/${user.username}/projects?first=10`);
-                if (userResponse.ok) {
-                    const userData = await userResponse.json();
-                    userData.projects.data.forEach(item => {
-                        if (!item.project.posted) {
-                            unpublishedProjects.push({
-                                project: item.project,
-                                project_revision: item.project_revision,
-                                site: item.site,
-                                updated_at: new Date(item.project.updated_at)
-                            });
-                        }
-                    });
-                }
-            }
-        } catch (err) {
-            console.warn('Skipping user projects:', err.message);
-        }
+
 
         // de-dupe by project id
         const byId = new Map();
